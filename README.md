@@ -17,8 +17,8 @@ This package is a fork of [flutter_pixelmatching](https://github.com/lowapple/fl
 Live matching demo and a sample result:
 
 <p>
-  <img src="resources/demo.gif" alt="Animated demo of live feature matching" width="280">
-  <img src="sample.jpeg" alt="Sample feature matching result with matched points" width="280">
+  <img src="https://github.com/user-attachments/assets/e31c63f9-269f-40f2-b342-e76fea2ab89b" alt="Animated demo of live feature matching" width="280">
+  <img src="https://github.com/user-attachments/assets/9ffc7e94-9bf5-407e-9f1d-3c38ca80058d" alt="Sample feature matching result with matched points" width="280">
 </p>
 
 [Watch the original video](demo.mp4).
