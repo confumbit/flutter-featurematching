@@ -2,15 +2,15 @@
 
 Match reference images against photos or camera frames using OpenCV, with matched feature coordinates and a similarity score. Native C++ processing runs through Dart FFI in a background isolate on Android (SDK 24+) and iOS (11.0+).
 
-This package is a fork of [flutter_pixelmatching](https://github.com/lowapple/flutter_pixelmatching), created by **Junseo Youn (lowapple)**. The original Flutter/OpenCV implementation is his work; this fork contains modifications by [confumbit](https://github.com/confumbit) (Heatblast0044).
+This package is a fork of [flutter_pixelmatching](https://github.com/lowapple/flutter_pixelmatching), created by **Junseo Youn (lowapple)**. This fork is by [confumbit](https://github.com/confumbit).
 
 ## What's new in this fork
 
-- Matched feature coordinates in both the reference and query images, with RANSAC outlier filtering for the best matching reference.
+- Access to matched feature coordinates in both the reference and query images, including the RANSAC inlier pairs for the best matching reference. The original package returned only a similarity score.
 - Multiple reference images, identified by their registration index.
 - Structured `ObjectMatching` results containing feature pairs, match counts, and confidence scores.
 
-**API change:** `similarity()` now returns `Future<List<ObjectMatching>>`, replacing the original `double` similarity value and the intermediate fork's raw coordinate string. The package name is `flutter_featurematching`; the entry point and class retain their original names: `flutter_pixelmatching.dart` and `PixelMatching`.
+**API change:** `similarity()` now returns `Future<List<ObjectMatching>>`, replacing the original `double` similarity value. The package name is `flutter_featurematching`; the entry point and class retain their original names: `flutter_pixelmatching.dart` and `PixelMatching`.
 
 ## Get started
 
