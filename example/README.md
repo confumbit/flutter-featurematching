@@ -17,6 +17,6 @@ Use an Android device (SDK 24+) or iOS device (12.0+, required by the example's 
 
 Dot colors distinguish matches from different **reference (train) images**—the selected images against which the camera stream is matched. Each reference's result gets one color, shared by its camera and reference dots. Colors cycle through red, yellow, green, blue, and indigo in result order. Because result order can change between frames, a reference's color is not fixed; colors repeat when there are more than five results.
 
-The source app's overlay calculations and FPS selector are retained. The FPS selection is passed to the matching screen but currently does not throttle processing; frames arriving during a comparison are skipped.
+The source app's overlay calculations are retained. The FPS selector remains commented out, so there is no adjustable FPS limit. Frames arriving during a comparison are skipped.
 
 Run `flutter test` for reference decoding and selection-screen checks. Camera capture and native matching require device testing.

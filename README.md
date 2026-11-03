@@ -12,6 +12,17 @@ This package is a fork of [flutter_pixelmatching](https://github.com/lowapple/fl
 
 **API change:** `similarity()` now returns `Future<List<ObjectMatching>>`, replacing the original `double` similarity value. Import `package:flutter_featurematching/flutter_featurematching.dart` and use `PixelMatching`. The original `flutter_pixelmatching.dart` entry point remains available for compatibility.
 
+## Demo
+
+Live matching demo and a sample result:
+
+<p>
+  <img src="resources/demo.gif" alt="Animated demo of live feature matching" width="280">
+  <img src="sample.jpeg" alt="Sample feature matching result with matched points" width="280">
+</p>
+
+[Watch the original video](demo.mp4).
+
 ## Get started
 
 ```sh

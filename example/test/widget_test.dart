@@ -8,7 +8,8 @@ import 'package:sift_test_app/match_image.dart';
 import 'package:sift_test_app/reference_image.dart';
 
 void main() {
-  testWidgets('Reference selection keeps the FPS selector', (tester) async {
+  testWidgets('Reference selection leaves the FPS selector hidden',
+      (tester) async {
     await tester.pumpWidget(const MyApp(cameras: []));
 
     expect(find.text('image not yet selected'), findsOneWidget);
@@ -23,13 +24,8 @@ void main() {
             .onPressed,
         isNull);
 
-    final selector = find.byType(DropdownButton<String>);
-    expect(tester.widget<DropdownButton<String>>(selector).value, '8');
-    await tester.tap(selector);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('15').last);
-    await tester.pumpAndSettle();
-    expect(tester.widget<DropdownButton<String>>(selector).value, '15');
+    expect(find.byType(DropdownButton<String>), findsNothing);
+    expect(find.text('frames processing rate per second'), findsNothing);
   });
 
   testWidgets('Missing camera shows an error without starting native matching',
