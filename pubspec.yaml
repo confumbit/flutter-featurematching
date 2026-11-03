@@ -1,6 +1,6 @@
 name: flutter_featurematching
 description: OpenCV feature matching for Flutter on Android and iOS, with multiple reference images, matched feature coordinates, and similarity scores.
-version: 2.0.1
+version: 2.0.2
 homepage: https://github.com/confumbit/flutter-featurematching
 repository: https://github.com/confumbit/flutter-featurematching
 issue_tracker: https://github.com/confumbit/flutter-featurematching/issues

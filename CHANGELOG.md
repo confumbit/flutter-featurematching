@@ -1,3 +1,7 @@
+## 2.0.2
+
+* [Fix] Use publicly accessible GIF and screenshot URLs in the README.
+
 ## 2.0.0
 
 * [Breaking] Rename the fork to `flutter_featurematching`; add the `flutter_featurematching.dart` entry point while retaining `flutter_pixelmatching.dart` and the `PixelMatching` class for compatibility.
