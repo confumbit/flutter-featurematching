@@ -1,7 +1,9 @@
 name: flutter_featurematching
-description: Module to perform feature matching using OpenCV
+description: OpenCV feature matching for Flutter on Android and iOS, with multiple reference images, matched feature coordinates, and similarity scores.
 version: 2.0.0
-homepage: https://github.com/lowapple/flutter_pixelmatching
+homepage: https://github.com/confumbit/flutter-featurematching
+repository: https://github.com/confumbit/flutter-featurematching
+issue_tracker: https://github.com/confumbit/flutter-featurematching/issues
 
 environment:
   sdk: ">=2.18.5 <4.0.0"
@@ -13,7 +15,6 @@ dependencies:
   flutter:
     sdk: flutter
   image: ^4.0.15
-  image_picker: ^0.8.7+1
 
 dev_dependencies:
   ffigen: ^7.2.9
@@ -38,4 +39,4 @@ ffigen:
   headers:
     entry-points:
       - "./src/PixelMatching.h"
-      - "./src/YuvToJpeg.h"
+      - "./src/YuvToRGB.h"

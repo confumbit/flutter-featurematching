@@ -1,13 +1,15 @@
 Pod::Spec.new do |s|
   s.name                  = 'flutter_featurematching'
-  s.version               = '0.0.1'
-  s.summary               = 'Pixelmatching plugin with OpenCV'
+  s.version               = '2.0.0'
+  s.summary               = 'OpenCV feature matching with matched coordinates for Flutter'
   s.description           = <<-DESC
-This project is a Flutter plugin that compares two images and outputs their similarity using Native C++ with OpenCV. It provides an efficient way to integrate image comparison features into Flutter applications.
+Flutter feature matching using native C++ and OpenCV, with multiple reference images,
+matched reference/query feature coordinates, and similarity scores. A fork of
+flutter_pixelmatching by Junseo Youn (lowapple), maintained by confumbit.
                        DESC
-  s.homepage              = 'https://github.com/lowapple/flutter_pixelmatching'
+  s.homepage              = 'https://github.com/confumbit/flutter-featurematching'
   s.license               = { :file => '../LICENSE', :type => 'MIT' }
-  s.author                = { 'lowapple' => 'imyounjs@gmail.com' }
+  s.authors               = { 'confumbit' => 'confumbit@gmail.com', 'lowapple' => 'imyounjs@gmail.com' }
   s.source                = { :path => '.' }
   s.source_files          = 'Classes/**/*'
   s.dependency              'Flutter'

@@ -209,14 +209,14 @@ class PixelMatching {
   Using the [PixelMatching.similarity] method
   Same functionality, but with different parameter values
   """)
-  Future<String> setQuery(
+  Future<List<ObjectMatching>> setQuery(
       String imageType, Uint8List image, int width, int height,
       {int rotation = 0}) async {
     if (!_clientReady) {
       await _clientInitCompleter?.future;
     }
     final id = ++_id;
-    var res = Completer<String>();
+    var res = Completer<List<ObjectMatching>>();
     _completers[id] = res;
     _clientSender?.send(
       client.Request(

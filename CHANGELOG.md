@@ -1,3 +1,14 @@
+## 2.0.0
+
+* [Breaking] Rename the fork to `flutter_featurematching`; add the `flutter_featurematching.dart` entry point while retaining `flutter_pixelmatching.dart` and the `PixelMatching` class for compatibility.
+* [Breaking] Return `List<ObjectMatching>` from `similarity()` and the deprecated `setQuery()` method instead of a scalar score or raw coordinate string.
+* [Feature] Register multiple reference images and identify results by their zero-based reference index.
+* [Feature] Expose normalized reference/query feature coordinates, match counts, and a similarity score for the best matching reference.
+* [Feature] Return RANSAC inlier coordinates for the best matching reference.
+* [Fix] Point FFI generation at the YUV-to-RGB header.
+* [Update] Document the fork, API, setup requirements, and original creator attribution.
+* [Update] Refresh package and iOS pod metadata, and remove the unused `image_picker` runtime dependency.
+
 ## 1.0.0
 * [Feature] Add a binding to change the Yuv420_888 image format to RGB format
 * [Fix] Fixed return value false on initialize call after initialization

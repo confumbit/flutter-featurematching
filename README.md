@@ -10,7 +10,7 @@ This package is a fork of [flutter_pixelmatching](https://github.com/lowapple/fl
 - Multiple reference images, identified by their registration index.
 - Structured `ObjectMatching` results containing feature pairs, match counts, and confidence scores.
 
-**API change:** `similarity()` now returns `Future<List<ObjectMatching>>`, replacing the original `double` similarity value. The package name is `flutter_featurematching`; the entry point and class retain their original names: `flutter_pixelmatching.dart` and `PixelMatching`.
+**API change:** `similarity()` now returns `Future<List<ObjectMatching>>`, replacing the original `double` similarity value. Import `package:flutter_featurematching/flutter_featurematching.dart` and use `PixelMatching`. The original `flutter_pixelmatching.dart` entry point remains available for compatibility.
 
 ## Get started
 
@@ -24,7 +24,7 @@ Both `initialize(image: ...)` and `similarity(...)` accept encoded JPEG/PNG byte
 
 ```dart
 import 'dart:typed_data';
-import 'package:flutter_featurematching/flutter_pixelmatching.dart';
+import 'package:flutter_featurematching/flutter_featurematching.dart';
 
 Future<void> compareImages(Uint8List reference, Uint8List query) async {
   final matching = PixelMatching();
@@ -72,6 +72,20 @@ Images are converted to grayscale and resized with their aspect ratio preserved.
 
 ## Platform notes
 
+Android and iOS only; web and desktop are not supported.
+
+### iOS
+
+Set your app's deployment target to **iOS 11.0 or later**. If an Xcode archive reports missing native FFI symbols, open `ios/Runner.xcworkspace`, select the **Runner target → Build Settings → Strip Style**, and change **All Symbols** to **Non-Global Symbols** for the configuration used to archive.
+
+### Android
+
+Set your app's `minSdkVersion` to **24 or later**. The package bundles `libopencv_java4.so` for `armeabi-v7a`, `arm64-v8a`, and `x86_64`. Other plugins bundling OpenCV may introduce duplicate libraries or version conflicts; check their compatibility when combining them.
+
+### Camera input
+
+Configure camera permissions in your app: `NSCameraUsageDescription` in the iOS `Info.plist` and `android.permission.CAMERA` in the Android manifest. Camera capture and permission handling belong to your app and its camera plugin; this package processes the frames you supply.
+
 | Camera format | Android | iOS |
 | --- | --- | --- |
 | `yuv420` | Yes | Yes |
@@ -79,8 +93,8 @@ Images are converted to grayscale and resized with their aspect ratio preserved.
 | `bgra8888` | No | Yes |
 | `nv21` | No | No |
 
-For iOS archive symbol errors, set **Runner → Build Settings → Strip Style → Non-Global Symbols**. Android bundles `libopencv_java4.so`, which may conflict with other plugins that bundle OpenCV.
+Choose a supported camera stream format explicitly; `nv21` and unknown formats are rejected. The original package added `yuv420` support to work around issues with JPEG camera streams.
 
 ## License
 
-[MIT](LICENSE). Original copyright © 2023 lowapple; the original license and attribution are retained.
+[MIT](LICENSE). Original copyright © 2023 lowapple; modifications copyright © 2024–2026 confumbit. The original license and attribution are retained.
