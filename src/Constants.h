@@ -13,7 +13,7 @@ using namespace cv;
 class Constants {
 public:
     static constexpr int knn = 4;
-    static constexpr float threshold = 0.7f;
+    static constexpr float threshold = 0.65f;
     static constexpr int sourceImageW = 256;
     static constexpr int sourceImageH = 256;
 #ifdef __ANDROID__

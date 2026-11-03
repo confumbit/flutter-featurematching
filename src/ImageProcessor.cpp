@@ -16,9 +16,9 @@ void ImageProcessor::setStateCode(StateCode code) {
 }
 
 void ImageProcessor::initialize() {
-    if (getStateCode() == NotInitialized) {
+    // if (getStateCode() == NotInitialized) {
         setStateCode(NoMarker);
-    }
+    // }
 }
 
 bool ImageProcessor::setMarker(Mat marker) {

@@ -2,6 +2,7 @@ import 'dart:ffi';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:camera/camera.dart';
 import 'package:ffi/ffi.dart';
@@ -141,7 +142,7 @@ class _PixelMatchingClient {
     return res;
   }
 
-  String query(String imageType, Uint8List bytes, int w, int h,
+  List<ObjectMatching> query(String imageType, Uint8List bytes, int w, int h,
       {int rotation = 0}) {
     if (_imageBuffer != null && _imageBufferSize != bytes.length) {
       malloc.free(_imageBuffer!);
@@ -156,7 +157,7 @@ class _PixelMatchingClient {
     _imageType ??= imageType.toNativeUtf8();
     _imageTypeString = imageType;
 
-    // 이미지 내용 복사
+    // Copy image content
     var imageBufferList = _imageBuffer!.asTypedList(_imageBufferSize);
     imageBufferList.setAll(0, bytes);
 
@@ -165,7 +166,7 @@ class _PixelMatchingClient {
     if (res) {
       return _confidence();
     } else {
-      return "";
+      return [];
     }
   }
 
@@ -203,8 +204,56 @@ class _PixelMatchingClient {
   }
 
   // if it comes out to a 0.87, it can be judged as a matching
-  String _confidence() {
-    return _native.getQueryConfidenceRate();
+  List<ObjectMatching> _confidence() {
+    final String res = _native.getQueryConfidenceRate();
+    List<ObjectMatching> objectMatchings = [];
+
+    List<String> matchingList = res.split("#");
+
+    for (var matching in matchingList) {
+      double confidenceRate = 0;
+      if (matching.contains("+")) {
+        confidenceRate =
+            double.parse(matching.substring(0, matching.indexOf("+")));
+      }
+
+      String allMatches = matching.substring(matching.indexOf("*") + 1);
+      List<Match> matchList = [];
+      if (matching.length > 3) {
+        allMatches = matching.substring(
+            matching.indexOf("*") + 1, matching.lastIndexOf(";"));
+        matchList = allMatches.split(";").map((match) {
+          return Match(
+            train: Offset(
+              double.parse(match.split(":")[1].split(",")[0]) / 256,
+              double.parse(match.split(":")[1].split(",")[1]) / 256,
+            ),
+            query: Offset(
+              double.parse(match.split(":")[0].split(",")[0]) / 256,
+              double.parse(match.split(":")[0].split(",")[1]) / 256,
+            ),
+          );
+        }).toList();
+      }
+
+      int imageIndex;
+      if (matching.contains("+")) {
+        imageIndex = int.parse(matching.substring(
+            matching.indexOf("+") + 1, matching.indexOf("*")));
+      } else {
+        imageIndex = int.parse(matching.substring(0, matching.indexOf("*")));
+      }
+
+      objectMatchings.add(
+        ObjectMatching(
+          imageIndex,
+          confidenceRate,
+          matchList,
+        ),
+      );
+    }
+
+    return objectMatchings;
   }
 
   void dispose() {

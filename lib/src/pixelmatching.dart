@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:isolate';
 import 'dart:typed_data';
 import 'package:camera/camera.dart';
+import '../flutter_pixelmatching.dart';
 import 'package:image/image.dart' as imglib;
 import 'pixelmatching_client.dart' as client;
-import 'pixelmatching_state.dart';
 
 class PixelMatching {
   /// Whether the isolate is ready to receive messages.
@@ -149,7 +149,7 @@ class PixelMatching {
     return res.future;
   }
 
-  Future<String> similarity(dynamic query) async {
+  Future<List<ObjectMatching>> similarity(dynamic query) async {
     assert(query != null, 'image is null');
     assert(query is CameraImage || query is imglib.Image || query is Uint8List,
         'image is not CameraImage or Image or Uint8List');
@@ -187,7 +187,7 @@ class PixelMatching {
     }
 
     final id = ++_id;
-    var res = Completer<String>();
+    var res = Completer<List<ObjectMatching>>();
     _completers[id] = res;
     _clientSender?.send(
       client.Request(

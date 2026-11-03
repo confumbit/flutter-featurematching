@@ -11,16 +11,22 @@
 typedef cv::Feature2D Detector;
 typedef cv::DescriptorMatcher Matcher;
 
-class ImageCompare {
+class ImageCompare
+{
 
 private:
     Mat matrix;
+
 private:
+    std::string lastResult;
+    int matchedImgIdx = 0;
     Ptr<Detector> cvDetector;
     Ptr<Matcher> cvMatchers;
-    std::vector<KeyPoint> keypointsMarker, keypointsQuery;
-    std::vector<DMatch> selectMatches;
-    Mat descriptorsMarker, descriptorsQuery;
+    std::vector<std::vector<KeyPoint>> keypointsMarkers;
+    std::vector<KeyPoint> keypointsQuery;
+    std::vector<DMatch> selectedMatches;
+    std::vector<Mat> descriptorsMarkers;
+    Mat descriptorsQuery;
     Mat imageQuery, imageQueryAligned, imageMarker, imageMarkerMasked;
     Mat imageMaskMarker, imageMaskQuery;
     Mat maskPoints;
@@ -50,5 +56,4 @@ public:
     Mat getImageQuery();
 };
 
-
-#endif //PIXELMATCHING_IMAGE_COMPARE_H
+#endif // PIXELMATCHING_IMAGE_COMPARE_H

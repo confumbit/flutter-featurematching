@@ -27,9 +27,9 @@ ImageCompare::~ImageCompare()
     cvDetector = nullptr;
     clahe.release();
     clahe = nullptr;
-    keypointsMarker.clear();
+    keypointsMarkers.clear();
     keypointsQuery.clear();
-    descriptorsMarker.release();
+    descriptorsMarkers.clear();
     descriptorsQuery.release();
     imageQuery.release();
     imageQueryAligned.release();
@@ -54,16 +54,18 @@ void ImageCompare::setMatchers(const Ptr<Matcher> &matcher)
 bool ImageCompare::compare()
 {
     std::vector<std::vector<DMatch>> createMatches;
-    if (descriptorsMarker.empty() || descriptorsQuery.empty())
+    if (descriptorsMarkers.back().empty() || descriptorsQuery.empty())
     {
         logger_e("descriptors is empty");
-        logger_e("descriptorsMarker: %d, descriptorsQuery: %d", descriptorsMarker.empty(),
+        logger_e("descriptorsMarker: %d, descriptorsQuery: %d", descriptorsMarkers.back().empty(),
                  descriptorsQuery.empty());
         return false;
     }
     try
     {
-        cvMatchers->knnMatch(descriptorsMarker, descriptorsQuery, createMatches, Constants::knn);
+        // Compare the query image (descriptorsQuery) with all the marker images (descriptorsMarkers) and store the best <Contstants::knn> matches in createMatches
+        // createMatches[i] corresponds to the i-th best match
+        cvMatchers->knnMatch(descriptorsQuery, descriptorsMarkers, createMatches, Constants::knn);
     }
     catch (const cv::Exception &e)
     {
@@ -76,57 +78,110 @@ bool ImageCompare::compare()
         return false;
     }
 
-    std::vector<DMatch> selectMatches;
-    selectMatches.reserve(createMatches.size());
+    // vector to store number of matches in each image
+    std::vector<int> matchesNumByImg(descriptorsMarkers.size());
+    // vector to store all the matches after the ratio test (each DMatch has matched point in the query and the marker with the index of the marker image where the match was found)
+    std::vector<DMatch> selectedMatches;
+    selectedMatches.reserve(createMatches.size());
+    // applying the ratio test and storing the good matches in selectedMatches
     for (auto &match : createMatches)
     {
         if (match[0].distance < Constants::threshold * match[1].distance)
         {
-            selectMatches.emplace_back(match[0].queryIdx, match[0].trainIdx, match[0].distance);
+            selectedMatches.emplace_back(match[0].queryIdx, match[0].trainIdx, match[0].imgIdx, match[0].distance);
+            matchesNumByImg[match[0].imgIdx] += 1;
         }
     }
 
-    if (selectMatches.size() <= 4)
+    // if number of matches in the marker with the most matches is lesser than or equal to 4 then return no matches
+    int maxMatches = 0;
+    for (size_t i = 0; i < matchesNumByImg.size(); i++)
     {
+        if (matchesNumByImg[i] > maxMatches)
+        {
+            maxMatches = matchesNumByImg[i];
+            matchedImgIdx = i;
+        }
+    }
+    if (matchesNumByImg[matchedImgIdx] <= 4)
+    {
+        matchesNumByImg.clear();
         createMatches.clear();
-        selectMatches.clear();
+        selectedMatches.clear();
         return false;
     }
 
-    size_t numMatches = selectMatches.size();
-    auto *tarPoints = new cv::Point2f[numMatches];
-    auto *qryPoints = new cv::Point2f[numMatches];
-    for (size_t i = 0; i < numMatches; ++i)
+    // populate tarPoints and qryPoints with matched points of the marker with the highest matches
+    size_t numMatches = matchesNumByImg[matchedImgIdx];
+    std::vector<cv::Point2f> tarPoints;
+    tarPoints.reserve(numMatches);
+    std::vector<cv::Point2f> qryPoints;
+    qryPoints.reserve(numMatches);
+    for (size_t i = 0; i < selectedMatches.size(); ++i)
     {
-        const auto &match = selectMatches[i];
-        tarPoints[i] = keypointsMarker[match.queryIdx].pt;
-        qryPoints[i] = keypointsQuery[match.trainIdx].pt;
+        const auto &match = selectedMatches[i];
+        if (match.imgIdx == matchedImgIdx)
+        {
+
+            tarPoints.emplace_back(keypointsMarkers[matchedImgIdx][match.trainIdx].pt);
+            qryPoints.emplace_back(keypointsQuery[match.queryIdx].pt);
+        }
     }
 
-    std::vector<cv::Point2f> mappedPointsMarker(tarPoints, tarPoints + numMatches);
-    std::vector<cv::Point2f> mappedPointsQuery(qryPoints, qryPoints + numMatches);
+    std::vector<cv::Point2f> mappedPointsMarker(tarPoints);
+    std::vector<cv::Point2f> mappedPointsQuery(qryPoints);
 
     cv::Mat mask;
-    // 원근 변환 행렬 계산
+    // Compute perspective transformation matrix (we use the marker with the highest matches only to compute the homography and the mask is also only applicable to that image)
     Mat H = findHomography(mappedPointsMarker, mappedPointsQuery, RANSAC, 1.0, mask);
 
+    // Building a string stream with coords of matched features of marker image with max matches
+    int numAfterMask = 0;
     streamSelectMatches.str("");
     for (size_t i = 0; i < numMatches; ++i)
     {
         if ((unsigned int)mask.at<uchar>(i))
         {
-            streamSelectMatches << qryPoints[i].x << "," << qryPoints[i].y << ":" << tarPoints[i].x << "," << tarPoints[i].y << ";";
+            streamSelectMatches << round(qryPoints[i].x * 10) / 10 << ","
+                                << round(qryPoints[i].y * 10) / 10 << ":"
+                                << round(tarPoints[i].x * 10) / 10 << ","
+                                << round(tarPoints[i].y * 10) / 10 << ";";
+            numAfterMask++;
         }
     }
 
-    delete[] tarPoints;
-    delete[] qryPoints;
+    // appending the string stream with matches from the other marker images
+    for (size_t j = 0; j < matchesNumByImg.size(); j++)
+    {
+        if (j != matchedImgIdx)
+        {
+            int numby = 0;
+            streamSelectMatches << "#" << j << "*";
+            for (size_t i = 0; i < matchesNumByImg[j]; ++i)
+            {
+                const auto &match = selectedMatches[i];
+                if (match.imgIdx == j)
+                {
+
+                    const auto &trP = keypointsMarkers[j][match.trainIdx].pt;
+                    const auto &qrP = keypointsQuery[match.queryIdx].pt;
+                    streamSelectMatches << round(qrP.x * 10) / 10 << ","
+                                        << round(qrP.y * 10) / 10 << ":"
+                                        << round(trP.x * 10) / 10 << ","
+                                        << round(trP.y * 10) / 10 << ";";
+                }
+            }
+        }
+    }
+
+    tarPoints.clear();
+    qryPoints.clear();
 
     // 원근 변환 실패시 실패 처리
     if (H.data == nullptr)
     {
         createMatches.clear();
-        selectMatches.clear();
+        selectedMatches.clear();
         H.release();
         mappedPointsMarker.clear();
         mappedPointsQuery.clear();
@@ -161,8 +216,9 @@ bool ImageCompare::compare()
     }
 
     // ExportImg 사용시 아래 주석 처리
+    matchesNumByImg.clear();
     createMatches.clear();
-    selectMatches.clear();
+    selectedMatches.clear();
     H.release();
     M.release();
     mappedPointsMarker.clear();
@@ -179,18 +235,26 @@ bool ImageCompare::setMarker(cv::Mat marker)
         logger_e("[ImageCompare] marker image is empty");
         return false;
     }
-    keypointsMarker.clear();
-    descriptorsMarker.release();
-    cvDetector->detectAndCompute(imageMarker, noArray(), keypointsMarker, descriptorsMarker);
-    cvMatchers->add(descriptorsMarker);
+    // keypointsMarker.clear();
+    // descriptorsMarkers[currentMarker].release();
+
+    // add an element to be populated by new marker's keypoints and descriptors and increase the curIdx value
+    keypointsMarkers.emplace_back();
+    descriptorsMarkers.emplace_back();
+    int curIdx = (int)descriptorsMarkers.size() - 1;
+
+    cvDetector->detectAndCompute(imageMarker, noArray(), keypointsMarkers[curIdx], descriptorsMarkers[curIdx]);
+
+    // add new marker's descriptors to the descriptor collection
+    cvMatchers->add(descriptorsMarkers[curIdx]);
     marker.release();
     // description markers is empty
-    if (descriptorsMarker.empty())
+    if (descriptorsMarkers[curIdx].empty())
     {
         logger_e("[ImageCompare] marker descriptions is empty");
         return false;
     }
-    if (descriptorsMarker.rows < Constants::knn)
+    if (descriptorsMarkers[curIdx].rows < Constants::knn)
     {
         return false;
     }
@@ -209,7 +273,7 @@ bool ImageCompare::setQuery(cv::Mat query)
     descriptorsQuery.release();
     cvDetector->detectAndCompute(imageQuery, noArray(), keypointsQuery, descriptorsQuery);
     cvMatchers->clear();
-    cvMatchers->add(descriptorsMarker);
+    cvMatchers->add(descriptorsMarkers);
     cvMatchers->add(descriptorsQuery);
     query.release();
     if (descriptorsQuery.empty())
@@ -245,13 +309,11 @@ const char *ImageCompare::getConfidenceRate()
     streamSelectMatches << "";
     const std::string &temp = streamSelectMatches.str();
     streamSelectMatches.seekp(0);
-    streamSelectMatches << similarity << "+";
+    streamSelectMatches << similarity << "+" << matchedImgIdx << "*";
     streamSelectMatches << temp;
-    std::string stringSelectMatches = streamSelectMatches.str();
-    char *cStringSelectMatches = new char[stringSelectMatches.length()];
-    strcpy(cStringSelectMatches, stringSelectMatches.c_str());
+    lastResult = streamSelectMatches.str();
 
-    return cStringSelectMatches;
+    return lastResult.c_str();
 }
 
 Mat ImageCompare::getImageMarker()

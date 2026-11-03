@@ -24,6 +24,7 @@ bool initialize() {
         processor->initialize();
         return true;
     }
+    processor->initialize();
     return true;
 }
 

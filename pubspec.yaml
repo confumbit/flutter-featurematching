@@ -1,10 +1,10 @@
-name: flutter_pixelmatching
+name: flutter_featurematching
 description: Module to perform feature matching using OpenCV
-version: 1.0.0
+version: 2.0.0
 homepage: https://github.com/lowapple/flutter_pixelmatching
 
 environment:
-  sdk: '>=2.18.5 <4.0.0'
+  sdk: ">=2.18.5 <4.0.0"
   flutter: ">=2.5.0"
 
 dependencies:
@@ -30,12 +30,12 @@ flutter:
         ffiPlugin: true
 
 ffigen:
-  description: 'FFI bindings for OpenCV'
-  output: './lib/src/pixelmatching_bindings.dart'
-  name: 'PixelMatchingBindings'
+  description: "FFI bindings for OpenCV"
+  output: "./lib/src/pixelmatching_bindings.dart"
+  name: "PixelMatchingBindings"
   compiler-opts:
-    - '-I./include/'
+    - "-I./include/"
   headers:
     entry-points:
-      - './src/PixelMatching.h'
-      - './src/YuvToJpeg.h'
+      - "./src/PixelMatching.h"
+      - "./src/YuvToJpeg.h"
