@@ -4,3 +4,4 @@
 /codecov.yaml
 /ios/opencv2.framework
 /android/src/main/jniLibs/x86
+resources/
