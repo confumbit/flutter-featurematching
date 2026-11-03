@@ -52,6 +52,8 @@ To register more references, call and await `initialize(image: ...)` for each im
 
 For camera streams, pass each `CameraImage` to `similarity()` after initialization. Wait for a comparison to finish before submitting the next frame.
 
+See the [example app](example/README.md) for selecting multiple references and displaying live feature matches.
+
 ## Results and API
 
 | Member | Meaning |

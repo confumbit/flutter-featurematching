@@ -8,6 +8,7 @@
 * [Fix] Point FFI generation at the YUV-to-RGB header.
 * [Update] Document the fork, API, setup requirements, and original creator attribution.
 * [Update] Refresh package and iOS pod metadata, and remove the unused `image_picker` runtime dependency.
+* [Update] Replace the example with the multi-reference camera app, with JPEG/PNG reference loading and coordinated initialization and cleanup.
 
 ## 1.0.0
 * [Feature] Add a binding to change the Yuv420_888 image format to RGB format

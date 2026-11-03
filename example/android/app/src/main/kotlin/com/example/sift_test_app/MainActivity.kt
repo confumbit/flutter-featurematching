@@ -1,4 +1,4 @@
-package io.lowapple.flutter.plugin.pixelmatching.example
+package com.example.sift_test_app
 
 import io.flutter.embedding.android.FlutterActivity
 

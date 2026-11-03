@@ -1,83 +1,46 @@
-import 'package:flutter/foundation.dart';
+import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_pixelmatching_example/matching_view.dart';
 
-// ignore: depend_on_referenced_packages
-import 'package:image_picker/image_picker.dart';
+import 'match_image.dart';
+import 'select_image.dart';
 
-void main() {
-  runApp(const MaterialApp(home: MyApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  List<CameraDescription> cameras = [];
+  String? cameraError;
+  try {
+    cameras = await availableCameras();
+  } catch (error) {
+    cameraError = 'Could not access the cameras: $error';
+  }
+  runApp(MyApp(cameras: cameras, cameraError: cameraError));
 }
 
-class MyApp extends StatefulWidget {
-  const MyApp({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({required this.cameras, this.cameraError, super.key});
 
-  @override
-  State<MyApp> createState() => _MyAppState();
-}
+  final List<CameraDescription> cameras;
+  final String? cameraError;
 
-class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('PixelMatching Sample'),
+    return MaterialApp(
+      title: 'Feature matching example',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        useMaterial3: true,
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            buildFromGallery(),
-            buildFromCamera(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// Build a button to fetch from the gallery, and set `image1` on image selection.
-  buildFromGallery() {
-    return TextButton.icon(
-      icon: const Icon(Icons.photo),
-      label: const Text("From Gallery"),
-      onPressed: () async {
-        ImagePicker().pickImage(source: ImageSource.gallery).then(
-          (value) async {
-            final Uint8List? target = await value?.readAsBytes();
-            if (target != null) {
-              openMatchingView(target);
-            }
-          },
+      home: const SelectImage(),
+      onGenerateRoute: (settings) {
+        if (settings.name != '/matching') return null;
+        return MaterialPageRoute<void>(
+          builder: (_) => MatchImage(
+            cameras: cameras,
+            arguments: settings.arguments! as Map<String, dynamic>,
+            cameraError: cameraError,
+          ),
         );
       },
-    );
-  }
-
-  /// Build a button to fetch from the camera, and set `image1` on image selection.
-  buildFromCamera() {
-    return TextButton.icon(
-      label: const Text("From Camera"),
-      icon: const Icon(Icons.camera),
-      onPressed: () async {
-        ImagePicker().pickImage(source: ImageSource.camera).then(
-          (value) async {
-            final Uint8List? target = await value?.readAsBytes();
-            if (target != null) {
-              openMatchingView(target);
-            }
-          },
-        );
-      },
-    );
-  }
-
-  openMatchingView(Uint8List target) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) {
-          return MatchingView(target: target);
-        },
-      ),
     );
   }
 }
