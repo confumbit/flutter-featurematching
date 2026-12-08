@@ -1,3 +1,9 @@
+## 3.0.0
+
+* [Breaking] Require Dart 3.4.0 and Flutter 3.19.0 or newer.
+* [Update] Upgrade camera, FFI generator, and lint dependencies.
+* [Update] Modernize Android Gradle, Java, compile SDK, and NDK configuration.
+
 ## 2.0.2
 
 * [Fix] Use publicly accessible GIF and screenshot URLs in the README.
