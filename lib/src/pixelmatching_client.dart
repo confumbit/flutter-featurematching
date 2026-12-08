@@ -58,7 +58,7 @@ void init(
 }
 
 // 클라이언트로 요청온 데이터들을 처리합니다.
-void _handleMessage(message) {
+void _handleMessage(Object? message) {
   if (message is Request) {
     // initialize
     switch (message.method) {

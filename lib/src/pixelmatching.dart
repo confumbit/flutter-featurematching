@@ -45,7 +45,7 @@ class PixelMatching {
   /// Handle messages from the isolate.
   ///
   /// This function is called whenever the isolate sends a message to the main
-  void _clientMessageHandler(message) {
+  void _clientMessageHandler(Object? message) {
     // initialize the sender port
     if (message is SendPort) {
       _clientSender = message;
