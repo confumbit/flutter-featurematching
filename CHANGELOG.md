@@ -1,3 +1,8 @@
+## 4.0.0
+
+* [Breaking] Require Dart 3.12.0 and Flutter 3.44.0 or newer.
+* [Update] Upgrade the camera dependency to 0.12.2.
+
 ## 3.0.0
 
 * [Breaking] Require Dart 3.4.0 and Flutter 3.19.0 or newer.
