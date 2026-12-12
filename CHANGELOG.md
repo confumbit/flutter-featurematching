@@ -1,3 +1,9 @@
+## 4.0.2
+
+* Expand the quick start, camera example, and public API documentation.
+* Explain reference storage, coordinate mapping, and multi-reference score limitations.
+* Update the package description. No runtime changes.
+
 ## 4.0.1
 
 * [Update] Add explicit object types to isolate message handlers.

@@ -6,6 +6,11 @@ import '../flutter_pixelmatching.dart';
 import 'package:image/image.dart' as imglib;
 import 'pixelmatching_client.dart' as client;
 
+/// Matches photos and camera frames against an in-memory set of references.
+///
+/// Use one active instance because the native processor is shared. Await
+/// [initialize] for each reference, call [similarity] for each query, then
+/// call [dispose] after all comparisons finish.
 class PixelMatching {
   /// Whether the isolate is ready to receive messages.
   bool _clientReady = false;
@@ -25,6 +30,9 @@ class PixelMatching {
   /// The completer for the initialization.
   Completer? _clientInitCompleter;
 
+  /// Whether the worker is ready to receive messages.
+  ///
+  /// Check the return value of [initialize] to confirm registration.
   bool get isInitialized => _clientReady;
 
   /// Initialize the isolate.
@@ -90,14 +98,14 @@ class PixelMatching {
   //   return res.future;
   // }
 
-  /// Initialize PixelMatching
+  /// Starts the worker if needed and appends [image] to the reference set.
   ///
-  /// Methods used to initialize the PixelMatching library
-  /// Passes the image comparison target as an initialization value
-  /// and must be called again to change the image comparison target
+  /// Pass encoded JPEG or PNG bytes ([Uint8List]) or an [imglib.Image].
+  /// A [CameraImage] can trigger a debug assertion during registration.
+  /// Await each call in order to preserve [ObjectMatching.imageIndex].
   ///
-  /// [image] is a CameraImage or Image or Uint8List
-  ///
+  /// Returns true on success. If registration fails, dispose of the session
+  /// and rebuild the set because the failed attempt may have occupied a slot.
   Future<bool> initialize({
     required dynamic image,
   }) async {
@@ -149,6 +157,12 @@ class PixelMatching {
     return res.future;
   }
 
+  /// Compares [query] with all references after successful [initialize] calls.
+  ///
+  /// Pass encoded JPEG or PNG bytes ([Uint8List]), an [imglib.Image], or a
+  /// supported [CameraImage]. Returns an empty list if comparison fails.
+  /// The first result won by match count before geometric filtering.
+  /// See [ObjectMatching.confidenceRate] for multi-reference limitations.
   Future<List<ObjectMatching>> similarity(dynamic query) async {
     assert(query != null, 'image is null');
     assert(query is CameraImage || query is imglib.Image || query is Uint8List,
@@ -205,6 +219,10 @@ class PixelMatching {
     return res.future;
   }
 
+  /// Compares [image] using explicit [imageType], [width], and [height].
+  ///
+  /// Legacy types are `jpeg` and `bgra8888`. [rotation] is in degrees.
+  /// Prefer [similarity] for new code.
   @Deprecated("""Use similarity instead
   Using the [PixelMatching.similarity] method
   Same functionality, but with different parameter values
@@ -234,6 +252,7 @@ class PixelMatching {
     return res.future;
   }
 
+  /// Returns the native state or [PixelMatchingState.notInitialized] before startup.
   Future<PixelMatchingState> getStateCode() async {
     if (!_clientReady) return Future.value(PixelMatchingState.notInitialized);
     final id = ++_id;
@@ -248,6 +267,10 @@ class PixelMatching {
     return res.future;
   }
 
+  /// Returns a diagnostic image after a query, or null if unavailable.
+  ///
+  /// The panels show the last registered reference, the unaligned query,
+  /// and their thresholded absolute difference. Call after [similarity].
   Future<imglib.Image?> getMarkerQueryDifferenceImage() async {
     if (!_clientReady) {
       await _clientInitCompleter?.future;
@@ -281,6 +304,10 @@ class PixelMatching {
     return res.future;
   }
 
+  /// Starts releasing the shared reference set and shutting down the worker.
+  ///
+  /// Stop submitting frames and await pending requests first. Cleanup runs
+  /// asynchronously and this method returns no future.
   void dispose() async {
     if (_clientReady == false) return;
     final id = ++_id;

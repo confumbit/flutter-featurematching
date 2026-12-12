@@ -1,10 +1,14 @@
+/// Processor states reported by `PixelMatching.getStateCode()`.
 enum PixelMatchingState {
-  // The pixel matching is not initialized.
+  /// The worker or native processor is unavailable.
   notInitialized,
-  // target image is not set.
+
+  /// The processor is waiting for a reference.
   noMarker,
-  // query image is not set.
+
+  /// The processor is ready to accept a query, including after a comparison.
   noQuery,
-  // is processing.
+
+  /// The processor is handling a reference or query.
   processing,
 }

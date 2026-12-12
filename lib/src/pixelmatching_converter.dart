@@ -7,6 +7,11 @@ import 'package:image/image.dart' as imglib;
 import 'package:image/image.dart';
 import 'pixelmatching_bindings.dart' as bindings;
 
+/// Converts [cameraImage] to JPEG bytes using [native] for YUV conversion.
+///
+/// Accepts JPEG, three-plane YUV420 with chroma pixel stride, and iOS BGRA8888.
+/// Throws [Exception] for unsupported formats or platforms. Applications can
+/// pass the frame directly to `PixelMatching.similarity` instead.
 Uint8List? cameraImageToQuery(
     bindings.PixelMatchingBindings native, CameraImage cameraImage) {
   if (!(Platform.isAndroid || Platform.isIOS)) {
